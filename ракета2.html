@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Rocket Crash</title>
+  <style>
+      body { font-family: Arial; text-align:center; background:#0a0a0a; color:white; }
+      #rocket { font-size:60px; margin-top:50px; }
+      #multiplier { font-size:40px; margin-top:20px; }
+      button { padding:15px; font-size:20px; margin-top:30px; }
+  </style>
+</head>
+<body>
+
+<div id="rocket">🚀</div>
+<div id="multiplier">1.00x</div>
+<button onclick="cashout()">Забрать</button>
+
+<script>
+let m = 1.00;
+let crashed = false;
+let interval = setInterval(() => {
+    if (Math.random() < 0.01 * m) { // шанс взрыва растёт
+        crashed = true;
+        document.getElementById("multiplier").innerText = "💥 CRASH!";
+        clearInterval(interval);
+        return;
+    }
+    m += 0.01;
+    document.getElementById("multiplier").innerText = m.toFixed(2) + "x";
+}, 100);
+
+function cashout() {
+    if (!crashed) alert("Ты забрал на " + m.toFixed(2) + "x 🚀");
+    else alert("Опоздал!");
+}
+</script>
+
+</body>
+</html>
+from aiogram import Bot, Dispatcher, types
+from aiogram.utils import executor
+
+bot = Bot("TOKEN")
+dp = Dispatcher(bot)
+
+@dp.message_handler(commands=['start'])
+async def start(message: types.Message):
+    kb = types.ReplyKeyboardMarkup(resize_keyboard=True)
+    kb.add(types.KeyboardButton("🚀 Играть", web_app=types.WebAppInfo(url="https://yourapp.vercel.app")))
+    await message.answer("Запускаем игру!", reply_markup=kb)
+
+executor.start_polling(dp)
